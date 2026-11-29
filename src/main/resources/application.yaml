@@ -1,4 +1,29 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
-    name: expensetracker
+  name: expensetracker
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: ${JPA_SHOW_SQL:false}
 
+  # Flyway properties
+flyway:
+    enabled: true
+    url: ${spring.datasource.url}
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+    schemas: ${DB_NAME}
+    locations: classpath:db/migration/expense-db
+
+# JWT Configuration
+jwt:
+  secret: ${SECURITY_SECRET_KEY}
