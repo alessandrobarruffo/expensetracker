@@ -5,12 +5,17 @@ on:
     branches: [ "dev" ]
   workflow_dispatch:
 
+env:
+  IMAGE_NAME: expensetracker
+  CONTAINER_APP: app-expensetracker-dev
+  RESOURCE_GROUP: app-rg-expensetracker
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-      contents: write
+      contents: read
 
     steps:
       - name: Checkout code
@@ -42,8 +47,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.ACR_LOGIN_SERVER }}/expensetracker:dev
-            ${{ secrets.ACR_LOGIN_SERVER }}/expensetracker:dev-${{ github.sha }}
+            ${{ secrets.ACR_LOGIN_SERVER }}/${{env.IMAGE_NAME}}:dev
+            ${{ secrets.ACR_LOGIN_SERVER }}/${{env.IMAGE_NAME}}:dev-${{ github.sha }}
 
       - name: Azure login
         uses: azure/login@v3
@@ -55,7 +60,7 @@ jobs:
       - name: Deploy to Container App
         run: |
           az containerapp update \
-            --name app-expensetracker-dev \
-            --resource-group app-rg-expensetracker \
-            --image ${{ secrets.ACR_LOGIN_SERVER }}/expense-tracker:dev-${{ github.sha }}
+            --name ${{env.CONTAINER_APP}} \
+            --resource-group ${{env.RESOURCE_GROUP}} \
+            --image ${{ secrets.ACR_LOGIN_SERVER }}/${{env.IMAGE_NAME}}:dev-${{ github.sha }}
 

@@ -8,6 +8,9 @@ on:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
 
     steps:
       - name: Checkout code
@@ -47,4 +50,12 @@ jobs:
           tags: |
             ${{ secrets.ACR_LOGIN_SERVER }}/expensetracker:${{ env.APP_VERSION }}
             ${{ secrets.ACR_LOGIN_SERVER }}/expensetracker:latest
+
+      - name: Create and push Git tag
+        run: |
+          TAG="v${{ env.APP_VERSION }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
 
