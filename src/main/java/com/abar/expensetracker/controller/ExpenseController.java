@@ -3,17 +3,13 @@ package com.abar.expensetracker.controller;
 import com.abar.expensetracker.dto.request.ExpenseDto;
 import com.abar.expensetracker.dto.request.ExpenseFilter;
 import com.abar.expensetracker.dto.request.PageDto;
-import com.abar.expensetracker.entity.Expense;
 import com.abar.expensetracker.service.ExpenseService;
 import com.abar.expensetracker.validation.OnCreate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.List;
-import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,13 +41,6 @@ public class ExpenseController {
   @GetMapping
   public ResponseEntity<PageDto<ExpenseDto>> getExpenses(
       @ParameterObject ExpenseFilter filter, @ParameterObject Pageable pageable) {
-    Page<Expense> expenses = expenseService.getAll(filter, pageable);
-    List<ExpenseDto> expensesDto =
-        expenses.stream()
-            .map(expense ->
-                new ExpenseDto(expense.getPrice(), expense.getId(), expense.getExpenseDate()))
-            .collect(Collectors.toList());
-    PageDto<ExpenseDto> expensesDtoPage = new PageDto<>(expensesDto, expenses.getTotalElements());
-    return ResponseEntity.ok(expensesDtoPage);
+    return ResponseEntity.ok(expenseService.getAll(filter, pageable));
   }
 }

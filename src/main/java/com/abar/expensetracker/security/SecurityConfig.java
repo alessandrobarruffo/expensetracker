@@ -36,7 +36,7 @@ public class SecurityConfig {
             authenticationManager, exceptionUtils, refreshTokenService, jwtSecret);
     authenticationFilter.setFilterProcessesUrl("/api/user/authenticate");
     http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-        .cors( Customizer.withDefaults())
+        .cors(Customizer.withDefaults())
         .csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(requests ->
             requests
